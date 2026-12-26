@@ -13,6 +13,8 @@
                               "ECL"
                               "HOME"
                               "HTTP"))
+  (unreleased
+    "* Fixed the `lake to-prod` health check racing the service startup (pingvito-fu9): for a Type=simple unit `systemctl restart` returns as soon as the process is forked, so the fixed three second sleep and a single curl failed with connection refused on healthy deploys whose image took longer to start listening. The health check URL is now polled up to `*health-check-attempts*` times (30 by default, one attempt per second, each curl bounded by `--max-time 5`) until it answers 2xx/3xx. When the service never becomes ready, `lake to-prod` prints a diagnostic with the last HTTP code and a rollback recipe before failing, because by that moment the revision is already installed and `current` points to it.")
   (0.4.0 2026-11-14
          "* `lake build` of the Deploy tract projects now runs the `40ants-builder` library instead of loading `build.lisp`: it executes `qlot exec ros -L <lisp> run` with the `(ql:quickload :40ants-builder)` and `(40ants-builder:build :<name>)` eval forms, where `<name>` is the app name used as the ASDF system designator. The builder registers the project's local systems, pins the built system's ASDF version with the git commit, and quits the process explicitly, which keeps the CCL behavior (no `--non-interactive` flag there) unchanged.
           * Added the `builder` app slot: pass `:builder t` to build the app through the 40ants-builder library. The tract also turns on for backward compatibility when a `build.lisp` file is present in the project root; the file itself is not executed anymore.")
